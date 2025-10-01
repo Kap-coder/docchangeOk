@@ -1,0 +1,8 @@
+django; 
+pillow, 
+pdf2image, 
+pillow, 
+channels, 
+channels-redis, 
+daphne, 
+`whitenoise

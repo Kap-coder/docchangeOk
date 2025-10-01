@@ -1,0 +1,429 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Ajouter une épreuve - EPEDU{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Header avec bouton retour -->
+    <header class="form-header">
+        <a href="{% url 'core:home' %}#epreuves" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Nouvelle épreuve</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data" class="epreuve-form">
+                {% csrf_token %}
+                
+                <!-- Section Informations de base -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">info</span>
+                        Informations de base
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.titre.id_for_label }}">
+                            <span class="material-icons">title</span>
+                            Titre de l'épreuve
+                        </label>
+                        <input type="text" id="{{ form.titre.id_for_label }}" name="{{ form.titre.name }}" 
+                               class="form-control" placeholder="Ex: Contrôle de Mathématiques - Chapitre 3" required>
+                        {% if form.titre.errors %}
+                        <div class="error-message">
+                            <span class="material-icons">error</span>
+                            {{ form.titre.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half-width">
+                            <label for="{{ form.matiere.id_for_label }}">
+                                <span class="material-icons">class</span>
+                                Matière
+                            </label>
+                            {{ form.matiere }}
+                        </div>
+                        
+                        <div class="form-group half-width">
+                            <label for="{{ form.type_epreuve.id_for_label }}">
+                                <span class="material-icons">assignment</span>
+                                Type d'épreuve
+                            </label>
+                            {{ form.type_epreuve }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Fichiers -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">attach_file</span>
+                        Fichiers
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.fichier.id_for_label }}">
+                            <span class="material-icons">picture_as_pdf</span>
+                            Fichier PDF (obligatoire)
+                        </label>
+                        <div class="file-upload">
+                            <input type="file" id="{{ form.fichier.id_for_label }}" name="{{ form.fichier.name }}" 
+                                   accept=".pdf" required class="form-control">
+                            <label for="{{ form.fichier.id_for_label }}" class="file-label">
+                                <span class="material-icons">upload</span>
+                                <span class="file-text">Choisir un fichier</span>
+                            </label>
+                        </div>
+                        {% if form.fichier.errors %}
+                        <div class="error-message">
+                            <span class="material-icons">error</span>
+                            {{ form.fichier.errors }}
+                        </div>
+                        {% endif %}
+                        <small class="file-help">Format PDF uniquement (max. 10MB)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.corrige.id_for_label }}">
+                            <span class="material-icons">assignment_turned_in</span>
+                            Corrigé (optionnel)
+                        </label>
+                        <div class="file-upload">
+                            <input type="file" id="{{ form.corrige.id_for_label }}" name="{{ form.corrige.name }}" 
+                                   accept=".pdf" class="form-control">
+                            <label for="{{ form.corrige.id_for_label }}" class="file-label">
+                                <span class="material-icons">upload</span>
+                                <span class="file-text">Choisir un fichier</span>
+                            </label>
+                        </div>
+                        {% if form.corrige.errors %}
+                        <div class="error-message">
+                            <span class="material-icons">error</span>
+                            {{ form.corrige.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Section Paramètres avancés -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">settings</span>
+                        Paramètres
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.classes_cibles.id_for_label }}">
+                            <span class="material-icons">school</span>
+                            Classes cibles
+                        </label>
+                        <input type="text" id="{{ form.classes_cibles.id_for_label }}" 
+                               name="{{ form.classes_cibles.name }}" class="form-control" 
+                               placeholder="Ex: Terminale C, Première D">
+                        <small class="form-help">Séparer les classes par des virgules</small>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label" for="{{ form.est_publique.id_for_label }}">
+                            <input type="checkbox" id="{{ form.est_publique.id_for_label }}" 
+                                  name="{{ form.est_publique.name }}" class="form-control">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <span class="material-icons">public</span>
+                                Rendre publique
+                            </span>
+                        </label>
+                        <small class="form-help">Visible par tous les utilisateurs</small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn primary submit-btn">
+                        <span class="material-icons">publish</span>
+                        Publier l'épreuve
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-color: #4361ee;
+        --error-color: #e63946;
+        --text-color: #2b2d42;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #6c757d;
+        --border-radius: 8px;
+        --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Structure */
+    .form-header {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .form-header h1 {
+        font-size: 1.3rem;
+        margin: 0 auto;
+        color: var(--text-color);
+    }
+
+    .back-button {
+        color: var(--text-color);
+    }
+
+    .form-card {
+        background: white;
+        padding: 20px;
+    }
+
+    /* Sections */
+    .form-section {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--light-gray);
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.1rem;
+        color: var(--text-color);
+        margin-bottom: 20px;
+    }
+
+    /* Form elements */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+    }
+
+    .half-width {
+        flex: 1;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-color);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="file"],
+    select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+    }
+
+    /* File upload */
+    .file-upload {
+        position: relative;
+        overflow: hidden;
+    }
+
+    input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 15px;
+        background-color: var(--light-gray);
+        border: 1px dashed var(--medium-gray);
+        border-radius: var(--border-radius);
+        color: var(--dark-gray);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .file-label:hover {
+        background-color: #f0f2f5;
+    }
+
+    /* Checkbox */
+    .checkbox-group {
+        margin-top: 25px;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    input[type="checkbox"] {
+        display: none;
+    }
+
+    .checkbox-custom {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--medium-gray);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    input[type="checkbox"]:checked + .checkbox-custom {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    input[type="checkbox"]:checked + .checkbox-custom::after {
+        content: "✓";
+        color: white;
+        font-size: 12px;
+    }
+
+    .checkbox-text {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Help text */
+    .form-help,
+    .file-help {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Error messages */
+    .error-message {
+        color: var(--error-color);
+        font-size: 0.8rem;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Button */
+    .form-actions {
+        margin-top: 30px;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+        .form-row {
+            flex-direction: column;
+            gap: 0;
+        }
+        
+        .half-width {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    // Afficher le nom du fichier sélectionné
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const fileName = this.files[0]?.name || 'Aucun fichier sélectionné';
+            const label = this.nextElementSibling.querySelector('.file-text');
+            label.textContent = fileName;
+        });
+    });
+
+    // Focus sur le premier champ
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelector('input[type="text"]').focus();
+    });
+</script>
+{% endblock %}
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <a href="{% url 'core:home' %}#epreuves" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Ajouter une épreuve</h1>
+    </header>
+
+    <main class="main-content">
+        <form method="post" enctype="multipart/form-data" class="epreuve-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                <small class="form-text text-muted">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary">Publier l'épreuve</button>
+        </form>
+    </main>
+</div>
+{% endblock %} {% endcomment %}

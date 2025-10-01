@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <h1>Mon Profil</h1>
+    </header>
+
+    <main class="profile-content">
+        <!-- Section Avatar -->
+        <div class="avatar-section">
+            {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" alt="Avatar" class="avatar">
+            {% else %}
+            <div class="avatar-default">{{ user.username|first|upper }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Formulaire -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <input type="text" value="{{ user.username }}" disabled>
+            </div>
+            
+            {{ form.as_p }}
+            
+            <button type="submit" class="btn">Enregistrer</button>
+        </form>
+
+        <!-- Statistiques -->
+        <div class="stats">
+            <div class="stat-card">
+                <span class="material-icons">article</span>
+                <p>{{ user_epreuves.count }} Épreuves</p>
+            </div>
+            <div class="stat-card">
+                <span class="material-icons">groups</span>
+                <p>{{ user_groupes.count }} Groupes</p>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

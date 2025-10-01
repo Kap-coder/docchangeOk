@@ -1,0 +1,785 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}{{ groupe.nom }} - EPEDU{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Header avec bouton retour -->
+    <header class="groupe-header">
+        <a href="{% url 'core:groupes_list' %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>{{ groupe.nom }}</h1>
+        {% if user == groupe.createur %}
+        {% comment %} <a href="{% url 'core:groupe_edit' groupe.pk %}" class="edit-button"> {% endcomment %}
+        <a href="#" class="edit-button">
+            <span class="material-icons">edit</span>
+        </a>
+        {% endif %}
+    </header>
+
+    <main class="main-content">
+        <!-- Section Informations du groupe -->
+        <section class="groupe-info-section">
+            <div class="groupe-card">
+                <span class="matiere-tag" style="background-color: {{ groupe.matiere.couleur }};">
+                    {{ groupe.matiere.nom }}
+                </span>
+
+                <div class="groupe-meta">
+                    <div class="meta-item">
+                        <span class="material-icons">person</span>
+                        <span>Créé par {{ groupe.createur.username }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="material-icons">people</span>
+                        <span>{{ groupe.membres.count }} membre{{ groupe.membres.count|pluralize }}</span>
+                    </div>
+                </div>
+
+                {% if groupe.description %}
+                <div class="groupe-description">
+                    <p>{{ groupe.description }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Bouton Rejoindre/Quitter -->
+                <div class="groupe-actions">
+                    {% if est_membre %}
+                    <form method="post" action="{% url 'core:groupe_leave' groupe.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn danger">
+                            <span class="material-icons">exit_to_app</span>
+                            Quitter le groupe
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'core:groupe_join' groupe.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn primary">
+                            <span class="material-icons">person_add</span>
+                            Rejoindre le groupe
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Séances à venir -->
+        <section class="seances-section">
+            <div class="section-header">
+                <h2>
+                    <span class="material-icons">event_upcoming</span>
+                    Prochaines séances
+                </h2>
+                {% if est_membre and user == groupe.createur %}
+                <a href="{% url 'core:add_seance' groupe.pk %}" class="btn small">
+                    <span class="material-icons">add</span>
+                    Ajouter
+                </a>
+                {% endif %}
+            </div>
+
+            {% if seances %}
+            <div class="seances-list">
+                {% for seance in seances %}
+                <div class="seance-card upcoming">
+                    <div class="seance-main">
+                        <div class="seance-date">
+                            <span class="material-icons">calendar_today</span>
+                            <div>
+                                <strong>{{ seance.date_debut|date:"l d F Y"|capfirst }}</strong>
+                                <span>{{ seance.date_debut|date:"H:i" }} - {{ seance.date_fin|date:"H:i" }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="seance-details">
+                            <div class="detail-item">
+                                <span class="material-icons">place</span>
+                                <span>{{ seance.lieu }}</span>
+                            </div>
+                            {% if seance.animateur %}
+                            <div class="detail-item">
+                                <span class="material-icons">person</span>
+                                <span>Animé par {{ seance.animateur.username }}</span>
+                            </div>
+                            {% endif %}
+                            {% if seance.objectifs %}
+                            <div class="detail-item">
+                                <span class="material-icons">notes</span>
+                                <span>{{ seance.objectifs|truncatechars:50 }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="seance-actions">
+                        {% if user == seance.groupe.createur or user == seance.animateur %}
+                        <a href="{% url 'core:gestion_presence' seance.id %}" class="btn small">
+                            <span class="material-icons">how_to_reg</span>
+                            Présences
+                        </a>
+                        <a href="{% url 'core:edit_seance' seance.pk %}" class="icon-btn">
+                            <span class="material-icons">edit</span>
+                        </a>
+                        <a href="{% url 'core:delete_seance' seance.pk %}" class="icon-btn danger">
+                            <span class="material-icons">delete</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="material-icons">event_busy</span>
+                <p>Aucune séance programmée</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Section Historique des séances -->
+        <section class="seances-section">
+            <div class="section-header">
+                <h2>
+                    <span class="material-icons">history</span>
+                    Historique des séances
+                </h2>
+            </div>
+
+            {% if seances_passees %}
+            <div class="seances-list">
+                {% for seance in seances_passees %}
+                <div class="seance-card past">
+                    <div class="seance-badge">
+                        <span class="material-icons">check_circle</span>
+                        Terminée
+                    </div>
+                    
+                    <div class="seance-main">
+                        <div class="seance-date">
+                            <span class="material-icons">calendar_today</span>
+                            <div>
+                                <strong>{{ seance.date_debut|date:"l d F Y"|capfirst }}</strong>
+                                <span>{{ seance.date_debut|date:"H:i" }} - {{ seance.date_fin|date:"H:i" }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="seance-details">
+                            <div class="detail-item">
+                                <span class="material-icons">place</span>
+                                <span>{{ seance.lieu }}</span>
+                            </div>
+                            {% if seance.animateur %}
+                            <div class="detail-item">
+                                <span class="material-icons">person</span>
+                                <span>Animé par {{ seance.animateur.username }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="presence-summary">
+                            <div class="presence-count">
+                                <span class="material-icons">check</span>
+                                <span>{{ seance.presents_count }} présent{{ seance.presents_count|pluralize }}</span>
+                            </div>
+                            {% if seance.presents_list %}
+                            <div class="presence-names">
+                                {% for presence in seance.presents_list|slice:":3" %}
+                                <span class="presence-name">{{ presence.eleve.username }}</span>
+                                {% endfor %}
+                                {% if seance.presents_count > 3 %}
+                                <span class="presence-more">+{{ seance.presents_count|add:"-3" }} autres</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="seance-actions">
+                        <a href="{% url 'core:gestion_presence' seance.id %}" class="btn small">
+                            <span class="material-icons">list_alt</span>
+                            Détails
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="material-icons">history</span>
+                <p>Aucune séance passée enregistrée</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Section Épreuves -->
+        <section class="epreuves-section">
+            <div class="section-header">
+                <h2>
+                    <span class="material-icons">article</span>
+                    Épreuves du groupe
+                </h2>
+                {% comment %} <a href="{% url 'core:epreuves_list' %}?matiere={{ groupe.matiere.id }}" class="btn small">
+                    Voir toutes
+                </a> {% endcomment %}
+            </div>
+
+            {% if groupe.matiere.epreuves.all %}
+            <div class="epreuves-grid">
+                {% for epreuve in groupe.matiere.epreuves.all|slice:":4" %}
+                <div class="epreuve-card">
+                    <span class="epreuve-type" style="background-color: {{ groupe.matiere.couleur }};">
+                        {{ epreuve.type_epreuve|upper }}
+                    </span>
+                    <h3>{{ epreuve.titre|truncatechars:30 }}</h3>
+                    <div class="epreuve-meta">
+                        <span class="material-icons">event</span>
+                        <span>{{ epreuve.date_publication|date:"d/m/Y" }}</span>
+                    </div>
+                    <a href="{% url 'core:epreuve_detail' epreuve.pk %}" class="btn small">
+                        <span class="material-icons">visibility</span>
+                        Voir
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="material-icons">find_in_page</span>
+                <p>Aucune épreuve disponible pour cette matière</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Section Chat (si membre) -->
+        {% if est_membre %}
+        <section class="chat-section">
+            <a href="{% url 'core:group_chat' groupe.pk %}" class="btn primary chat-btn">
+                <span class="material-icons">forum</span>
+                Accéder au chat du groupe
+            </a>
+        </section>
+        {% endif %}
+    </main>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-color: #4361ee;
+        --danger-color: #e63946;
+        --success-color: #4caf50;
+        --text-color: #2b2d42;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #6c757d;
+        --border-radius: 8px;
+        --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Header */
+    .groupe-header {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .groupe-header h1 {
+        font-size: 1.3rem;
+        margin: 0 auto;
+        color: var(--text-color);
+    }
+
+    .back-button, .edit-button {
+        color: var(--text-color);
+    }
+
+    /* Carte groupe */
+    .groupe-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin: 16px;
+        box-shadow: var(--box-shadow);
+    }
+
+    .matiere-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
+
+    .groupe-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+    }
+
+    .groupe-description {
+        margin: 16px 0;
+        padding: 12px;
+        background-color: var(--light-gray);
+        border-radius: var(--border-radius);
+    }
+
+    .groupe-description p {
+        margin: 0;
+    }
+
+    .groupe-actions {
+        margin-top: 20px;
+    }
+
+    /* Sections */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 16px 8px;
+    }
+
+    .section-header h2 {
+        font-size: 1.2rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Cartes séances */
+    .seances-list {
+        padding: 0 16px;
+    }
+
+    .seance-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: var(--box-shadow);
+        position: relative;
+    }
+
+    .seance-card.upcoming {
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .seance-card.past {
+        border-left: 4px solid var(--success-color);
+        opacity: 0.8;
+    }
+
+    .seance-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: var(--success-color);
+    }
+
+    .seance-main {
+        margin-bottom: 12px;
+    }
+
+    .seance-date {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .seance-date strong {
+        display: block;
+    }
+
+    .seance-date span {
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+    }
+
+    .seance-details {
+        margin-top: 12px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+    }
+
+    .presence-summary {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--medium-gray);
+    }
+
+    .presence-count {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.9rem;
+        color: var(--success-color);
+    }
+
+    .presence-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .presence-name {
+        font-size: 0.8rem;
+        background-color: var(--light-gray);
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+
+    .presence-more {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+    }
+
+    .seance-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--light-gray);
+    }
+
+    /* Épreuves */
+    .epreuves-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+        padding: 0 16px;
+    }
+
+    .epreuve-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 12px;
+        box-shadow: var(--box-shadow);
+    }
+
+    .epreuve-type {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .epreuve-card h3 {
+        font-size: 0.9rem;
+        margin: 8px 0;
+    }
+
+    .epreuve-meta {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        margin-bottom: 12px;
+    }
+
+    /* Chat */
+    .chat-section {
+        padding: 16px;
+        margin-top: 20px;
+    }
+
+    .chat-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    /* États vides */
+    .empty-state {
+        text-align: center;
+        padding: 30px 20px;
+        color: var(--dark-gray);
+    }
+
+    .empty-state .material-icons {
+        font-size: 2.5rem;
+        color: var(--medium-gray);
+        margin-bottom: 12px;
+    }
+
+    /* Boutons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: var(--border-radius);
+        text-decoration: none;
+        font-weight: 500;
+        gap: 6px;
+    }
+
+    .btn.primary {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .btn.danger {
+        background-color: var(--danger-color);
+        color: white;
+    }
+
+    .btn.small {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+    }
+
+    .icon-btn {
+        background: none;
+        border: none;
+        color: var(--dark-gray);
+        padding: 6px;
+    }
+
+    .icon-btn.danger {
+        color: var(--danger-color);
+    }
+
+    /* Responsive */
+    @media (min-width: 768px) {
+        .epreuves-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+    }
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <a href="{% url 'core:groupes_list' %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>{{ groupe.nom }}</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="groupe-info">
+            <span class="matiere-tag" style="background-color: {{ groupe.matiere.couleur }};">
+                {{ groupe.matiere.nom }}
+            </span>
+
+            <p>{{ groupe.description }}</p>
+
+            <div class="members-count">
+                <span class="material-icons">people</span>
+                {{ groupe.membres.count }} membre(s)
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-buttons">
+            {% if est_membre %}
+            <form method="post" action="{% url 'core:groupe_leave' groupe.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn danger">
+                    <span class="material-icons">exit_to_app</span>
+                    Quitter
+                </button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'core:groupe_join' groupe.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn primary">
+                    <span class="material-icons">person_add</span>
+                    Rejoindre
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Séances -->
+        {% if user == groupe.createur %}
+        <a href="{% url 'core:add_seance' groupe.pk %}" class="btn">
+            <span class="material-icons">add</span> Ajouter une séance
+        </a>
+        {% endif %}
+        <section class="seances-section">
+            <div class="section-header">
+                <h2>Prochaines séances</h2>
+
+                {% for seance in seances %}
+                <div class="seance-card">
+                    <div class="seance-header">
+                        {% if user == seance.groupe.createur or user == seance.animateur %}
+                        <a href="{% url 'core:gestion_presence' seance.id %}" class="btn presence-btn">
+                            <span class="material-icons">how_to_reg</span>
+                            Présences
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="seance-date">
+                        <span class="material-icons">event</span>
+                        {{ seance.date_debut|date:"d/m/Y H:i" }} - {{ seance.date_fin|date:"H:i" }}
+                    </div>
+                    <div class="seance-info">
+                        <div class="seance-lieu">
+                            <span class="material-icons">place</span>
+                            {{ seance.lieu }}
+                        </div>
+                        <div class="seance-description">
+                            <span class="material-icons">edit</span>
+                            {{ seance.objectifs }}
+                        </div>
+                        {% if seance.animateur %}
+                        <div class="seance-animateur">
+                            <span class="material-icons">person</span>
+                            {{ seance.animateur.username }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="seance-actions">
+                        {% if user == seance.groupe.createur or user == seance.animateur %}
+                        <a href="{% url 'core:edit_seance' seance.pk %}" class="icon-btn">
+                            <span class="material-icons">edit</span>
+                        </a>
+                        <a href="{% url 'core:delete_seance' seance.pk %}" class="icon-btn danger">
+                            <span class="material-icons">delete</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p>Aucune séance programmée.</p>
+                {% endfor %}
+        </section>
+        <!-- Historique des séances passées -->
+        <section class="seances-section">
+            <div class="section-header">
+                <h2>Historique des séances</h2>
+            </div>
+
+            {% for seance in seances_passees %}
+            <div class="seance-card past">
+                <div class="seance-header">
+                    <span class="badge">Terminée</span>
+                </div>
+                <div class="seance-date">
+                    <span class="material-icons">event</span>
+                    {{ seance.date_debut|date:"d/m/Y H:i" }} - {{ seance.date_fin|date:"H:i" }}
+                </div>
+                <div class="seance-info">
+                    <div class="seance-lieu">
+                        <span class="material-icons">place</span>
+                        {{ seance.lieu }}
+                    </div>
+                    <div class="seance-description">
+                        <span class="material-icons">edit</span>
+                        {{ seance.objectifs }}
+                    </div>
+                    {% if seance.animateur %}
+                    <div class="seance-animateur">
+                        <span class="material-icons">person</span>
+                        {{ seance.animateur.username }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Liste des présents -->
+                <div class="presence-list">
+                    <h4>Présents ({{ seance.presents_count }})</h4>
+                    <ul>
+                        {% for presence in seance.presents_list %}
+                        <li>{{ presence.eleve.username }}</li>
+                        {% empty %}
+                        <li>Aucun participant présent</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="seance-actions">
+                    {% if user == seance.groupe.createur or user == seance.animateur %}
+                    <a href="{% url 'core:gestion_presence' seance.id %}" class="icon-btn">
+                        <span class="material-icons">how_to_reg</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p>Aucune séance passée enregistrée.</p>
+            {% endfor %}
+        </section>
+
+        <section class="epreuves-section">
+            <h2>Épreuves récentes ({{ groupe.matiere.nom }})</h2>
+            <div class="epreuve-grid">
+                {% for epreuve in groupe.matiere.epreuves.all|slice:":6" %}
+                <div class="epreuve-card">
+                    <span class="matiere-tag">{{ epreuve.type_epreuve|upper }}</span>
+                    <h3>{{ epreuve.titre|truncatechars:30 }}</h3>
+                    <a href="{% url 'core:epreuve_detail' epreuve.pk %}" class="btn">Voir</a>
+                </div>
+                {% empty %}
+                <p>Aucune épreuve disponible</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="action-buttons">
+            {% if est_membre %}
+            <a href="{% url 'core:group_chat' groupe.pk %}" class="btn chat-btn">
+                <span class="material-icons">chat</span>
+                Accéder au chat
+            </a>
+            {% else %}
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+
+
+{% endblock %} {% endcomment %}

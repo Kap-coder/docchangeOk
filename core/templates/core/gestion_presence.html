@@ -1,0 +1,366 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Fiche de présence - {{ seance.groupe.nom }}{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Header avec bouton retour -->
+    <header class="presence-header">
+        <a href="{% url 'core:groupe_detail' seance.groupe.pk %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Fiche de présence</h1>
+    </header>
+
+    <main class="presence-content">
+        <!-- Informations sur la séance -->
+        <div class="seance-card">
+            <div class="seance-info">
+                <h2 class="seance-title">
+                    <span class="material-icons">groups</span>
+                    {{ seance.groupe.nom }}
+                </h2>
+                
+                <div class="info-item">
+                    <span class="material-icons">calendar_today</span>
+                    <div>
+                        <p class="info-label">Date</p>
+                        <p class="info-value">
+                            {{ seance.date_debut|date:"l d F Y"|capfirst }}<br>
+                            De {{ seance.date_debut|date:"H:i" }} à {{ seance.date_fin|date:"H:i" }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <span class="material-icons">place</span>
+                    <div>
+                        <p class="info-label">Lieu</p>
+                        <p class="info-value">{{ seance.lieu }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="presence-stats">
+                <div class="stat-item present">
+                    <span class="material-icons">check_circle</span>
+                    <span id="present-count">0</span> présents
+                </div>
+                <div class="stat-item absent">
+                    <span class="material-icons">cancel</span>
+                    <span id="absent-count">0</span> absents
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de présence -->
+        <form method="post" class="presence-form">
+            {% csrf_token %}
+            
+            <div class="presence-list">
+                {% for field in form %}
+                <div class="presence-item" data-eleve-id="{{ field.name|slice:'6:' }}">
+                    <div class="eleve-info">
+                        <div class="eleve-avatar">
+                            {{ field.label|first|upper }}
+                        </div>
+                        <div class="eleve-name">{{ field.label }}</div>
+                    </div>
+                    
+                    <label class="presence-toggle">
+                        {{ field }}
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn primary">
+                    <span class="material-icons">save</span>
+                    Enregistrer les présences
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-color: #4361ee;
+        --success-color: #4caf50;
+        --danger-color: #f44336;
+        --text-color: #2b2d42;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --border-radius: 8px;
+        --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Header */
+    .presence-header {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .presence-header h1 {
+        font-size: 1.3rem;
+        margin: 0 auto;
+        color: var(--text-color);
+    }
+
+    .back-button {
+        color: var(--text-color);
+    }
+
+    /* Carte séance */
+    .seance-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 16px;
+        margin: 16px;
+        box-shadow: var(--box-shadow);
+    }
+
+    .seance-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 16px;
+        font-size: 1.2rem;
+        color: var(--text-color);
+    }
+
+    .info-item {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-label {
+        font-size: 0.8rem;
+        color: var(--text-color);
+        opacity: 0.7;
+        margin: 0 0 4px;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        margin: 0;
+        color: var(--text-color);
+    }
+
+    /* Statistiques */
+    .presence-stats {
+        display: flex;
+        gap: 16px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--light-gray);
+    }
+
+    .stat-item {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px;
+        border-radius: var(--border-radius);
+        font-size: 0.9rem;
+    }
+
+    .stat-item.present {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: var(--success-color);
+    }
+
+    .stat-item.absent {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: var(--danger-color);
+    }
+
+    /* Liste des présences */
+    .presence-list {
+        margin: 16px;
+    }
+
+    .presence-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: white;
+        border-radius: var(--border-radius);
+        margin-bottom: 8px;
+        box-shadow: var(--box-shadow);
+    }
+
+    .eleve-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .eleve-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .eleve-name {
+        font-weight: 500;
+    }
+
+    /* Toggle switch */
+    .presence-toggle {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+    }
+
+    .presence-toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 24px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+        background-color: var(--success-color);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(26px);
+    }
+
+    /* Bouton d'enregistrement */
+    .form-actions {
+        padding: 16px;
+        position: sticky;
+        bottom: 0;
+        background: white;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn.primary {
+        width: 100%;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+</style>
+
+<script>
+    // Compteur de présences/absences
+    function updateCounters() {
+        const presentCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+        const absentCount = document.querySelectorAll('input[type="checkbox"]:not(:checked)').length;
+        
+        document.getElementById('present-count').textContent = presentCount;
+        document.getElementById('absent-count').textContent = absentCount;
+    }
+
+    // Mettre à jour les compteurs au chargement
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCounters();
+        
+        // Écouter les changements sur les cases à cocher
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', updateCounters);
+        });
+    });
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <a href="{% url 'core:groupe_detail' seance.groupe.pk %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Fiche de présence</h1>
+    </header>
+
+    <main class="presence-container">
+        <div class="seance-info">
+            <h2>{{ seance.groupe.nom }}</h2>
+            <p>{{ seance.date_debut|date:"d/m/Y H:i" }} - {{ seance.date_fin|date:"H:i" }}</p>
+            <p>{{ seance.lieu }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <table class="presence-table">
+                <thead>
+                    <tr>
+                        <th>Élève</th>
+                        <th>Présent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field in form %}
+                    <tr>
+                        <td>{{ field.label }}</td>
+                        <td>{{ field }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <button type="submit" class="btn">Enregistrer</button>
+        </form>
+    </main>
+</div>
+{% endblock %} {% endcomment %}

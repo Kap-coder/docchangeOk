@@ -1,0 +1,260 @@
+{% for comment in comments %}
+<div class="comment" id="comment-{{ comment.id }}">
+    <div class="comment-author">
+        {% if comment.auteur.profile.avatar %}
+        <img src="{{ comment.auteur.profile.avatar.url }}" alt="{{ comment.auteur.username }}" class="comment-avatar">
+        {% else %}
+        <div class="comment-avatar default-avatar">{{ comment.auteur.username|first|upper }}</div>
+        {% endif %}
+        
+        <div class="comment-author-info">
+            <strong class="comment-username">{{ comment.auteur.username }}</strong>
+            <span class="comment-role">
+                {% if comment.auteur.is_teacher %}Professeur{% else %}Étudiant{% endif %}
+            </span>
+        </div>
+        
+        <div class="comment-meta">
+            <span class="comment-time" title="{{ comment.date_creation|date:'d/m/Y H:i' }}">
+                {{ comment.date_creation|timesince }}
+            </span>
+            {% if user == comment.auteur or user.is_staff %}
+            <div class="comment-actions">
+                {% if user == comment.auteur %}
+                <button class="icon-btn edit-comment" data-comment-id="{{ comment.id }}">
+                    <span class="material-icons">edit</span>
+                </button>
+                {% endif %}
+                {% comment %} <form method="post" action="{% url 'core:delete_comment' comment.id %}" class="delete-comment-form"> {% endcomment %}
+                <form method="post" action="" class="delete-comment-form">
+                    {% csrf_token %}
+                    <button type="submit" class="icon-btn danger" onclick="return confirm('Supprimer ce commentaire ?')">
+                        <span class="material-icons">delete</span>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="comment-content">
+        <p>{{ comment.texte }}</p>
+    </div>
+    
+    <!-- Formulaire d'édition (caché par défaut) -->
+    <div class="comment-edit-form" id="edit-form-{{ comment.id }}" style="display: none;">
+        <textarea class="edit-comment-text">{{ comment.texte }}</textarea>
+        <div class="edit-form-actions">
+            <button class="btn small cancel-edit">Annuler</button>
+            <button class="btn small primary save-edit" data-comment-id="{{ comment.id }}">Enregistrer</button>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="empty-comments">
+    <span class="material-icons">forum</span>
+    <p>Soyez le premier à commenter !</p>
+</div>
+{% endfor %}
+
+<style>
+    /* Styles des commentaires */
+    .comment {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: var(--box-shadow);
+        transition: all 0.3s ease;
+    }
+
+    .comment:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .comment-author {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+        position: relative;
+    }
+
+    .comment-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .default-avatar {
+        background-color: rgb(152, 152, 243);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .comment-author-info {
+        flex: 1;
+    }
+
+    .comment-username {
+        display: block;
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .comment-role {
+        font-size: 0.75rem;
+        color: var(--dark-gray);
+    }
+
+    .comment-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .comment-time {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        white-space: nowrap;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 4px;
+    }
+
+    .icon-btn {
+        background: none;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        color: var(--dark-gray);
+    }
+
+    .icon-btn.danger {
+        color: var(--danger-color);
+    }
+
+    .icon-btn:hover {
+        opacity: 0.8;
+    }
+
+    .comment-content {
+        padding-left: 52px; /* Alignement avec l'avatar */
+    }
+
+    .comment-content p {
+        margin: 0;
+        line-height: 1.5;
+        white-space: pre-line; /* Respecte les sauts de ligne */
+    }
+
+    /* Formulaire d'édition */
+    .comment-edit-form {
+        margin-top: 12px;
+        padding-left: 52px;
+    }
+
+    .edit-comment-text {
+        width: 100%;
+        min-height: 80px;
+        padding: 12px;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        resize: vertical;
+    }
+
+    .edit-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    /* État vide */
+    .empty-comments {
+        text-align: center;
+        padding: 24px;
+        color: var(--dark-gray);
+    }
+
+    .empty-comments .material-icons {
+        font-size: 3rem;
+        color: var(--medium-gray);
+        margin-bottom: 12px;
+    }
+
+    .empty-comments p {
+        margin: 0;
+    }
+</style>
+
+<script>
+    // Gestion de l'édition des commentaires
+    document.querySelectorAll('.edit-comment').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.getAttribute('data-comment-id');
+            const commentContent = document.querySelector(`#comment-${commentId} .comment-content`);
+            const editForm = document.querySelector(`#edit-form-${commentId}`);
+            
+            commentContent.style.display = 'none';
+            editForm.style.display = 'block';
+        });
+    });
+
+    document.querySelectorAll('.cancel-edit').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.closest('.comment-edit-form').id.replace('edit-form-', '');
+            const commentContent = document.querySelector(`#comment-${commentId} .comment-content`);
+            const editForm = document.querySelector(`#edit-form-${commentId}`);
+            
+            commentContent.style.display = 'block';
+            editForm.style.display = 'none';
+        });
+    });
+
+    document.querySelectorAll('.save-edit').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.getAttribute('data-comment-id');
+            const newText = document.querySelector(`#edit-form-${commentId} textarea`).value;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch(`/comments/${commentId}/edit/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    texte: newText
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const commentContent = document.querySelector(`#comment-${commentId} .comment-content p`);
+                    commentContent.textContent = newText;
+                    
+                    const commentDiv = document.querySelector(`#comment-${commentId} .comment-content`);
+                    const editForm = document.querySelector(`#edit-form-${commentId}`);
+                    
+                    commentDiv.style.display = 'block';
+                    editForm.style.display = 'none';
+                    
+                    // Afficher un message de succès
+                    showToast('Commentaire mis à jour');
+                }
+            });
+        });
+    });
+
+    function showToast(message) {
+        // Implémentez votre système de toast ici
+        console.log(message);
+    }
+</script>

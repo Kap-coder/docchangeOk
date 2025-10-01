@@ -1,0 +1,366 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Accueil - EPEDU{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Header avec navigation rapide -->
+    <header class="app-header">
+        <h1>EPEDU</h1>
+        <div class="user-actions">
+            <div class="user-info" style="color: rgb(48, 47, 47);">
+                {% if user.is_authenticated %}
+                <p>Connecté en tant que {{ user.username }} 
+                    {% if user.is_student %}Élève{% endif %}
+                    {% if user.is_teacher %}Professeur{% endif %}
+                    {% if user.is_inspector %}Inspecteur{% endif %}
+                {% else %}
+                <p><a href="{% url 'core:login' %}" style="color: white;">Se connecter</a></p>
+                {% endif %}
+            </div>
+            <a href="{% url 'core:notifications' %}" class="notification-icon">
+                <span class="material-icons">notifications</span>
+                {% if request.unread_count > 0 %}
+                <span class="notification-badge">{{ request.unread_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'core:logout' %}" class="icon-button">
+                <span class="material-icons">logout</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Section rôle -->
+    <div class="role-badge">
+        {% if user.is_student %}Élève{% endif %}
+        {% if user.is_teacher %}Professeur{% endif %}
+        {% if user.is_inspector %}Inspecteur{% endif %}
+    </div>
+
+    <!-- Navigation principale -->
+    <nav class="bottom-navbar">
+        <a href="#home" class="nav-item active">  <!-- Nouvel onglet Accueil -->
+            <span class="material-icons">home</span>
+            <span>Accueil</span>
+        </a>
+        <a href="#epreuves" class="nav-item">
+            <span class="material-icons">article</span>
+            <span>Épreuves</span>
+        </a>
+        <a href="#groupes" class="nav-item">
+            <span class="material-icons">groups</span>
+            <span>Groupes</span>
+        </a>
+        <a href="#profil" class="nav-item">
+            <span class="material-icons">person</span>
+            <span>Profil</span>
+        </a>
+    </nav>
+
+    <!-- Contenu dynamique -->
+    <main class="main-content">
+        <!-- Nouvelle section Accueil -->
+        <section id="home" class="content-section">
+            <div class="home-cards">
+                <!-- Carte Épreuves -->
+                <a href="#epreuves" class="home-card" onclick="switchTab('epreuves')">
+                    <div class="card-icon">
+                        <span class="material-icons">article</span>
+                    </div>
+                    <h3>Épreuves</h3>
+                    <p>Consultez les dernières épreuves disponibles</p>
+                    <div class="card-badge">{{ recent_epreuves|length }} disponibles</div>
+                </a>
+                
+                <!-- Carte Groupes -->
+                <a href="#groupes" class="home-card" onclick="switchTab('groupes')">
+                    <div class="card-icon">
+                        <span class="material-icons">groups</span>
+                    </div>
+                    <h3>Groupes</h3>
+                    <p>Rejoignez ou gérez vos groupes de travail</p>
+                    <div class="card-badge">{{ user_groupes_count }} groupes</div>
+                </a>
+                
+                <!-- Carte Profil -->
+                <a href="#profil" class="home-card" onclick="switchTab('profil')">
+                    <div class="card-icon">
+                        <span class="material-icons">person</span>
+                    </div>
+                    <h3>Profil</h3>
+                    <p>Modifiez vos informations personnelles</p>
+                    <div class="card-badge">Mon compte</div>
+                </a>
+            </div>
+        </section>
+        <!-- Section Épreuves (par défaut visible) -->
+        <section id="epreuves" class="content-section">
+            <a href="{% url 'core:epreuve_create' %}" class="floating-btn">
+                <span class="material-icons">add</span>
+            </a>
+            <!-- Filtres -->
+    <div class="filters">
+        <div class="filter-group">
+            <label for="matiere-filter">Matière :</label>
+            <select id="matiere-filter" class="filter-select">
+                <option value="">Toutes</option>
+                {% for matiere in matieres %}
+                <option value="{{ matiere.id }}">{{ matiere.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="type-filter">Type :</label>
+            <select id="type-filter" class="filter-select">
+                <option value="">Tous</option>
+                <option value="cc">Contrôle Continu</option>
+                <option value="exam">Examen</option>
+                <option value="tp">Travail Pratique</option>
+            </select>
+        </div>
+    </div>
+            <h2>épreuves</h2>
+            <div class="epreuve-list">
+                {% for epreuve in recent_epreuves %}
+                <div class="epreuve-card">
+                    <span class="matiere-tag" style="background-color: {{ epreuve.matiere.couleur }};">
+                        {{ epreuve.matiere.nom }}
+                    </span>
+                    <h3>{{ epreuve.titre }}</h3>
+                    <p class="meta-info">
+                        {{ epreuve.type_epreuve }} • 
+                        {{ epreuve.date_publication|date:"d/m/Y" }}
+                    </p>
+                    <a href="{% url 'core:epreuve_detail' epreuve.id %}" class="btn">Voir</a>  <!-- Lien corrigé -->
+                </div>
+                {% empty %}
+                <p>Aucune épreuve disponible.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Autres sections masquées par défaut (seront gérées en JS) -->
+        <section id="groupes" class="content-section" style="display:none;">
+            <div class="section-header">
+                <h2>Mes Groupes</h2>
+                <a href="{% url 'core:groupes_list' %}" class="see-all">
+                    Voir tout
+                </a>
+            </div>
+            
+            <div class="groupe-list">
+                {% for groupe in user.groupes_repetition.all|slice:":3" %}
+                <div class="groupe-card">
+                    <span class="matiere-tag" style="background-color: {{ groupe.matiere.couleur }};">
+                        {{ groupe.matiere.nom }}
+                    </span>
+                    <h3>{{ groupe.nom }}</h3>
+                    <div class="groupe-meta">
+                        <span>👥 {{ groupe.membres.count }}</span>
+                        <span>📅 {{ groupe.seances.count }} séances</span>
+                    </div>
+                    <a href="{% url 'core:groupe_detail' groupe.id %}" class="btn">Ouvrir</a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <p>Vous n'êtes dans aucun groupe</p>
+                    <a href="{% url 'core:groupes_list' %}" class="btn primary">
+                        Rejoindre un groupe
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="profil" class="content-section" style="display:none;">
+            <div class="profile-container">
+                <!-- En-tête du profil -->
+                <div class="profile-header">
+                    {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" class="profile-avatar">
+                    {% else %}
+                    <div class="default-avatar">{{ user.username|first|upper }}</div>
+                    {% endif %}
+                    <h2>{{ user.username }}</h2>
+                    <p class="user-role">
+                        {% if user.is_student %}Élève{% endif %}
+                        {% if user.is_teacher %}Professeur{% endif %}
+                        {% if user.is_inspector %}Inspecteur{% endif %}
+                    </p>
+                </div>
+        
+                <!-- Formulaire de profil -->
+                <form method="post" enctype="multipart/form-data" class="profile-form">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn">Mettre à jour</button>
+                </form>
+        
+                <!-- Onglets du profil -->
+                <div class="profile-tabs">
+                    <button class="tab-btn active" onclick="openProfileTab('mes-groupes')">Mes Groupes</button>
+                    <button class="tab-btn" onclick="openProfileTab('mes-epreuves')">Mes Épreuves</button>
+                </div>
+        
+                <!-- Contenu des onglets du profil -->
+                <div id="mes-groupes" class="profile-tab-content">
+                    <h3>Groupes auxquels je participe</h3>
+                    
+                    {% if user.groupes_repetition.all %}
+                    <div class="items-list">
+                        {% for groupe in user.groupes_repetition.all %}
+                        <div class="item-card">
+                            <div class="item-header">
+                                <span class="matiere-tag" style="background-color: {{ groupe.matiere.couleur }};">
+                                    {{ groupe.matiere.nom }}
+                                </span>
+                                <h4>{{ groupe.nom }}</h4>
+                            </div>
+                            <div class="item-meta">
+                                <span class="material-icons">people</span> {{ groupe.membres.count }} membres
+                                <span class="material-icons">event</span> {{ groupe.seances.count }} séances
+                            </div>
+                            <div class="item-actions">
+                                <a href="{% url 'core:groupe_detail' groupe.id %}" class="btn small">
+                                    <span class="material-icons">open_in_new</span>
+                                </a>
+                                <form method="post" action="{% url 'core:groupe_leave' groupe.id %}" class="delete-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn small danger" onclick="return confirm('Quitter ce groupe ?')">
+                                        <span class="material-icons">exit_to_app</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="empty-message">Vous n'êtes dans aucun groupe.</p>
+                    <a href="{% url 'core:groupes_list' %}" class="btn primary">Rejoindre un groupe</a>
+                    {% endif %}
+                </div>
+        
+                <div id="mes-epreuves" class="profile-tab-content" style="display:none;">
+                    <h3>Épreuves que j'ai publiées</h3>
+                    
+                    {% if user_epreuves %}
+                    <div class="items-list">
+                        {% for epreuve in user_epreuves %}
+                        <div class="item-card">
+                            <div class="item-header">
+                                <span class="matiere-tag" style="background-color: {{ epreuve.matiere.couleur }};">
+                                    {{ epreuve.matiere.nom }}
+                                </span>
+                                <h4>{{ epreuve.titre }}</h4>
+                            </div>
+                            <div class="item-meta">
+                                <span class="material-icons">event</span> {{ epreuve.date_publication|date:"d/m/Y" }}
+                                <span class="material-icons">visibility</span> {{ epreuve.vues }} vues
+                            </div>
+                            <div class="item-actions">
+                                <a href="{% url 'core:epreuve_detail' epreuve.id %}" class="btn small">
+                                    <span class="material-icons">open_in_new</span>
+                                </a>
+                                <form method="post" action="{% url 'core:epreuve_delete' epreuve.id %}" class="delete-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn small danger" onclick="return confirm('Supprimer cette épreuve ?')">
+                                        <span class="material-icons">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="empty-message">Vous n'avez publié aucune épreuve.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    // Filtrage des épreuves
+document.addEventListener('DOMContentLoaded', function() {
+    const matiereFilter = document.getElementById('matiere-filter');
+    const typeFilter = document.getElementById('type-filter');
+    const epreuveCards = document.querySelectorAll('.epreuve-card');
+
+    function filterEpreuves() {
+        const selectedMatiere = matiereFilter.value;
+        const selectedType = typeFilter.value;
+
+        epreuveCards.forEach(card => {
+            const matiereMatch = !selectedMatiere || card.dataset.matiere === selectedMatiere;
+            const typeMatch = !selectedType || card.dataset.type === selectedType;
+
+            if (matiereMatch && typeMatch) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    matiereFilter.addEventListener('change', filterEpreuves);
+    typeFilter.addEventListener('change', filterEpreuves);
+});
+    // Fonction pour les onglets du profil
+    function openProfileTab(tabId) {
+        // Masquer tous les contenus d'onglets
+        document.querySelectorAll('.profile-tab-content').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        
+        // Désactiver tous les boutons d'onglets
+        document.querySelectorAll('.profile-tabs .tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Afficher l'onglet sélectionné et activer le bouton
+        document.getElementById(tabId).style.display = 'block';
+        event.currentTarget.classList.add('active');
+    }
+    // Stocke l'onglet actif dans l'URL
+    function switchTab(tabId) {
+        // Met à jour l'URL sans recharger la page
+        history.pushState(null, null, `#${tabId}`);
+        
+        // Gestion de l'affichage des onglets
+        document.querySelectorAll('.nav-item').forEach(nav => {
+            nav.classList.remove('active');
+        });
+        document.querySelector(`a[href="#${tabId}"]`).classList.add('active');
+        
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.style.display = 'none';
+        });
+        document.querySelector(`#${tabId}`).style.display = 'block';
+    }
+    
+    // Au chargement de la page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion des clics sur les onglets
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                switchTab(this.getAttribute('href').substring(1));
+            });
+        });
+        
+        // Récupère l'onglet depuis l'URL ou utilise 'home' par défaut
+        const currentTab = window.location.hash.substring(1) || 'home';
+        switchTab(currentTab);
+        
+        // Gestion spécifique du formulaire
+        document.querySelector('.profile-form')?.addEventListener('submit', function() {
+            // Force la conservation du hash dans l'URL après soumission
+            const form = this;
+            const originalAction = form.action;
+            form.action = `${originalAction}${window.location.hash}`;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,417 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Inscription - EPEDU{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Logo et titre -->
+        <div class="auth-header">
+            <div class="auth-logo">
+                <span class="material-icons">school</span>
+                <h1>EPEDU</h1>
+            </div>
+            <h2>Créez votre compte</h2>
+            <p>Rejoignez notre communauté éducative</p>
+        </div>
+
+        <!-- Formulaire -->
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            <!-- Affichage des erreurs globales -->
+            {% if form.non_field_errors %}
+            <div class="alert error">
+                <span class="material-icons">error</span>
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    <span class="material-icons">person</span>
+                    Nom d'utilisateur
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="field-error">
+                    <span class="material-icons">info</span>
+                    {{ form.username.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">
+                    <span class="material-icons">email</span>
+                    Adresse email
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <div class="field-error">
+                    <span class="material-icons">info</span>
+                    {{ form.email.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">
+                    <span class="material-icons">lock</span>
+                    Mot de passe
+                </label>
+                <div class="password-input-container">
+                    {{ form.password1 }}
+                    <button type="button" class="toggle-password" aria-label="Afficher le mot de passe">
+                        <span class="material-icons">visibility</span>
+                    </button>
+                </div>
+                {% if form.password1.errors %}
+                <div class="field-error">
+                    <span class="material-icons">info</span>
+                    {{ form.password1.errors }}
+                </div>
+                {% endif %}
+                <div class="password-help">
+                    {{ form.password1.help_text }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">
+                    <span class="material-icons">lock</span>
+                    Confirmation du mot de passe
+                </label>
+                <div class="password-input-container">
+                    {{ form.password2 }}
+                    <button type="button" class="toggle-password" aria-label="Afficher le mot de passe">
+                        <span class="material-icons">visibility</span>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                <div class="field-error">
+                    <span class="material-icons">info</span>
+                    {{ form.password2.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.user_type.id_for_label }}">
+                    <span class="material-icons">person_pin</span>
+                    Vous êtes :
+                </label>
+                <div class="user-type-selector">
+                    {% for choice in form.user_type %}
+                    <div class="user-type-option">
+                        {{ choice.tag }}
+                        <label for="{{ choice.id_for_label }}">
+                            <span class="material-icons">
+                                {% if choice.choice_value == 'student' %}school{% endif %}
+                                {% if choice.choice_value == 'teacher' %}person{% endif %}
+                                {% if choice.choice_value == 'inspector' %}verified_user{% endif %}
+                            </span>
+                            {{ choice.choice_label }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if form.user_type.errors %}
+                <div class="field-error">
+                    <span class="material-icons">info</span>
+                    {{ form.user_type.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn primary auth-submit">
+                <span class="material-icons">how_to_reg</span>
+                S'inscrire
+            </button>
+        </form>
+
+        <!-- Options supplémentaires -->
+        <div class="auth-footer">
+            <p>Déjà un compte ? <a href="{% url 'core:login' %}" class="auth-link">Connectez-vous</a></p>
+            
+            <div class="terms-notice">
+                <p>En vous inscrivant, vous acceptez nos <a href="#">Conditions d'utilisation</a> et notre <a href="#">Politique de confidentialité</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-color: #4361ee;
+        --error-color: #e63946;
+        --text-color: #2b2d42;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #6c757d;
+        --border-radius: 8px;
+        --box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* Structure de base */
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background-color: #f5f7fa;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 40px;
+        width: 100%;
+        max-width: 500px;
+    }
+
+    /* En-tête */
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .auth-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .auth-logo .material-icons {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+    }
+
+    .auth-logo h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: var(--primary-color);
+    }
+
+    .auth-header h2 {
+        margin: 10px 0 5px;
+        font-size: 1.5rem;
+        color: var(--text-color);
+    }
+
+    .auth-header p {
+        margin: 0;
+        color: var(--dark-gray);
+    }
+
+    /* Alertes et erreurs */
+    .alert {
+        padding: 12px 16px;
+        border-radius: var(--border-radius);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert.error {
+        background-color: #fde8e8;
+        color: var(--error-color);
+    }
+
+    .field-error {
+        color: var(--error-color);
+        font-size: 0.8rem;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Formulaire */
+    .auth-form {
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: border 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+    }
+
+    .password-input-container {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        background: none;
+        border: none;
+        color: var(--dark-gray);
+        cursor: pointer;
+    }
+
+    .password-help {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        margin-top: 5px;
+    }
+
+    /* Sélecteur de type d'utilisateur */
+    .user-type-selector {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .user-type-option {
+        flex: 1;
+    }
+
+    .user-type-option input[type="radio"] {
+        display: none;
+    }
+
+    .user-type-option label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 15px 10px;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+    }
+
+    .user-type-option label:hover {
+        border-color: var(--primary-color);
+    }
+
+    .user-type-option input[type="radio"]:checked + label {
+        background-color: rgba(67, 97, 238, 0.1);
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .user-type-option .material-icons {
+        font-size: 1.8rem;
+        margin-bottom: 8px;
+    }
+
+    /* Bouton de soumission */
+    .auth-submit {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    /* Pied de page */
+    .auth-footer {
+        text-align: center;
+    }
+
+    .auth-footer p {
+        color: var(--dark-gray);
+        margin-bottom: 5px;
+    }
+
+    .auth-link {
+        color: var(--primary-color);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .auth-link:hover {
+        text-decoration: underline;
+    }
+
+    .terms-notice {
+        margin-top: 20px;
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+    }
+
+    .terms-notice a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .terms-notice a:hover {
+        text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+        .auth-card {
+            padding: 25px;
+        }
+        
+        .user-type-selector {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script>
+    // Basculer la visibilité du mot de passe
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const passwordInput = this.parentElement.querySelector('input');
+            const icon = this.querySelector('.material-icons');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        });
+    });
+
+    // Focus sur le premier champ
+    document.addEventListener('DOMContentLoaded', function() {
+        const usernameInput = document.getElementById('{{ form.username.id_for_label }}');
+        if (usernameInput) {
+            usernameInput.focus();
+        }
+    });
+</script>
+{% endblock %}

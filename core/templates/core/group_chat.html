@@ -1,0 +1,433 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-chat-app">
+    <!-- HEADER FIXED (iOS style) -->
+    <header class="chat-header">
+        <a href="{% url 'core:groupe_detail' groupe.pk %}" class="back-button">
+            <span class="material-icons">arrow_back_ios</span>
+        </a>
+        <h1 class="chat-title">{{ groupe.nom }}</h1>
+        <div class="header-spacer"></div> <!-- Pour centrer le titre -->
+    </header>
+
+    <!-- MESSAGE CONTAINER (avec effet de fond dynamique) -->
+    <main class="chat-main" id="chat-messages">
+        <div class="message-bubbles">
+            {% for message in messages reversed %}
+            <div class="message {% if message.auteur == request.user %}sent{% else %}received{% endif %}">
+                <div class="message-meta">
+                    <span class="message-author">{{ message.auteur.username }}</span>
+                    <span class="message-time">{{ message.date|date:"H:i" }}</span>
+                </div>
+                <p class="message-content">{{ message.contenu }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- INPUT STICKY FOOTER (avec micro-interactions) -->
+    <footer class="chat-footer">
+        <div class="input-container">
+            <input 
+                type="text" 
+                id="chat-message-input" 
+                placeholder="Écrivez un message..." 
+                aria-label="Message input"
+            >
+            <button id="chat-message-submit" class="send-button" aria-label="Send message">
+                <span class="material-icons">send</span>
+            </button>
+        </div>
+    </footer>
+</div>
+
+<!-- ==================== -->
+<!-- 💅 STYLE ULTRA MOBILE -->
+<!-- ==================== -->
+<style>
+:root {
+    --primary-color: #4361ee; /* Bleu moderne */
+    --secondary-color: #3f37c9;
+    --sent-bubble: #4361ee;
+    --received-bubble: #f1f2f6;
+    --text-dark: #2b2d42;
+    --text-light: #f8f9fa;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.mobile-chat-app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(to bottom, #f5f7fa 0%, #e4e8f0 100%);
+}
+
+/* HEADER STYLE */
+.chat-header {
+    padding: 12px 16px;
+    background: white;
+    display: flex;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.back-button {
+    color: var(--primary-color);
+    margin-right: 8px;
+}
+
+.chat-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0 auto;
+}
+
+/* MESSAGES CONTAINER */
+.chat-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" opacity="0.05"><path d="M30,10 Q50,5 70,10 T90,30 Q95,50 90,70 T70,90 Q50,95 30,90 T10,70 Q5,50 10,30 T30,10Z"/></svg>');
+}
+
+.message-bubbles {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* MESSAGE BUBBLES DESIGN */
+.message {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    position: relative;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.message.sent {
+    align-self: flex-end;
+    background: var(--sent-bubble);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.received {
+    align-self: flex-start;
+    background: var(--received-bubble);
+    color: var(--text-dark);
+    border-bottom-left-radius: 4px;
+}
+
+.message-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.message.sent .message-meta {
+    color: rgba(255,255,255,0.8);
+}
+
+/* INPUT FOOTER */
+.chat-footer {
+    padding: 12px 16px;
+    background: white;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+
+.input-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+#chat-message-input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 24px;
+    border: 1px solid #e0e0e0;
+    font-size: 1rem;
+    outline: none;
+    transition: border 0.2s;
+}
+
+#chat-message-input:focus {
+    border-color: var(--primary-color);
+}
+
+.send-button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.send-button:hover {
+    background: var(--secondary-color);
+    transform: scale(1.05);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* SCROLLBAR STYLING (mobile-friendly) */
+.chat-main::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-main::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.1);
+    border-radius: 3px;
+}
+</style>
+
+<!-- ==================== -->
+<!-- 🚀 WEB SOCKET JS ENHANCED -->
+<!-- ==================== -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    console.log("Initializing Turbo Chat...");
+    
+    // WebSocket Connection
+    const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const wsPath = `/ws/chat/{{ groupe.id }}/`;  
+    const wsUrl = protocol + window.location.host + wsPath;
+    let chatSocket;
+
+    function connectWebSocket() {
+        chatSocket = new WebSocket(wsUrl);
+
+        chatSocket.onopen = (e) => {
+            console.log("WebSocket connected 🚀");
+            heartbeat();
+        };
+
+        chatSocket.onmessage = (e) => {
+            const data = JSON.parse(e.data);
+            addMessage(data.username, data.message);
+        };
+
+        chatSocket.onerror = (e) => {
+            console.error("WebSocket error:", e);
+        };
+
+        chatSocket.onclose = (e) => {
+            console.log("WebSocket disconnected, reconnecting...");
+            setTimeout(connectWebSocket, 3000);
+        };
+    }
+
+    // Heartbeat to keep connection alive
+    function heartbeat() {
+        if (!chatSocket) return;
+        if (chatSocket.readyState !== WebSocket.OPEN) return;
+        
+        chatSocket.send(JSON.stringify({type: 'heartbeat'}));
+        setTimeout(heartbeat, 30000);
+    }
+
+    // Add new message with animation
+    function addMessage(username, message) {
+        const messagesContainer = document.querySelector('.message-bubbles');
+        const isCurrentUser = username === "{{ request.user.username }}";
+        
+        const messageEl = document.createElement('div');
+        messageEl.className = `message ${isCurrentUser ? 'sent' : 'received'}`;
+        messageEl.innerHTML = `
+            <div class="message-meta">
+                <span class="message-author">${username}</span>
+                <span class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+            </div>
+            <p class="message-content">${message}</p>
+        `;
+
+        messagesContainer.appendChild(messageEl);
+        document.querySelector('.chat-main').scrollTo({
+            top: document.querySelector('.chat-main').scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+
+    // Send message function
+    function sendMessage() {
+        const input = document.getElementById('chat-message-input');
+        const message = input.value.trim();
+
+        if (message && chatSocket.readyState === WebSocket.OPEN) {
+            chatSocket.send(JSON.stringify({
+                'message': message,
+                'username': "{{ request.user.username }}"
+            }));
+            input.value = '';
+            input.focus();
+        }
+    }
+
+    // Event listeners
+    document.getElementById('chat-message-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    document.getElementById('chat-message-submit').addEventListener('click', sendMessage);
+
+    // Initial connection
+    connectWebSocket();
+
+    // Auto-scroll to bottom on load
+    window.setTimeout(() => {
+        document.querySelector('.chat-main').scrollTo(0, document.querySelector('.chat-main').scrollHeight);
+    }, 100);
+});
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <a href="{% url 'core:groupe_detail' groupe.pk %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Chat - {{ groupe.nom }}</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                {% for message in messages reversed %}
+                <div class="message">
+                    <span class="message-author">{{ message.auteur.username }}</span>
+                    <span class="message-time">{{ message.date|date:"H:i" }}</span>
+                    <p class="message-content">{{ message.contenu }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="chat-message-input" placeholder="Écrivez un message...">
+                <button id="chat-message-submit" class="btn">
+                    <span class="material-icons">send</span>
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Le même JavaScript WebSocket que précédemment -->
+<script>
+        console.log("Initializing chat...");
+    
+        const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const wsPath = `/ws/chat/{{ groupe.id }}/`;  
+        const wsUrl = protocol + window.location.host + wsPath;
+    
+        console.log("Connecting to:", wsUrl);
+    
+        const chatSocket = new WebSocket(wsUrl);
+    
+        chatSocket.onopen = function(e) {
+            console.log("WebSocket connection established");
+        };
+    
+        chatSocket.onmessage = function(e) {
+            console.log("Message received:", e.data);
+            const data = JSON.parse(e.data);
+            const messages = document.querySelector('#chat-messages');
+    
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            messageElement.innerHTML = `
+                <span class="message-author">${data.username}</span>
+                <span class="message-time">${new Date().toLocaleTimeString()}</span>
+                <p class="message-content">${data.message}</p>
+            `;
+    
+            messages.appendChild(messageElement);
+            messages.scrollTop = messages.scrollHeight;
+        };
+    
+        chatSocket.onerror = function(e) {
+            console.error("WebSocket error:", e);
+        };
+    
+        chatSocket.onclose = function(e) {
+            console.log("WebSocket closed:", e);
+        };
+    
+        function sendMessage() {
+            const input = document.querySelector('#chat-message-input');
+            const message = input.value.trim();
+    
+            if (message && chatSocket.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({
+                    'message': message
+                }));
+                input.value = '';
+            }
+        }
+    
+        document.querySelector('#chat-message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    
+        document.querySelector('#chat-message-submit').addEventListener('click', sendMessage);
+</script>
+
+<style>
+    .chat-container {
+        height: calc(100vh - 120px);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 15px;
+    }
+    
+    /* ... (reprenez les mêmes styles CSS que précédemment) ... */
+</style>
+{% endblock %} {% endcomment %}

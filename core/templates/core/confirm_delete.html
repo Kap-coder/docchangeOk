@@ -1,0 +1,260 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Confirmer la suppression - EPEDU{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Header avec bouton retour -->
+    <header class="confirmation-header">
+        <a href="{% url 'core:groupe_detail' object.groupe.pk %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Confirmation</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="confirmation-card">
+            <!-- Icône d'avertissement -->
+            <div class="confirmation-icon">
+                <span class="material-icons">warning_amber</span>
+            </div>
+            
+            <!-- Message principal -->
+            <h2 class="confirmation-title">Supprimer cette séance ?</h2>
+            <p class="confirmation-text">Cette action est irréversible et supprimera définitivement la séance.</p>
+            
+            <!-- Détails de la séance -->
+            <div class="seance-details">
+                <div class="detail-item">
+                    <span class="material-icons">groups</span>
+                    <div>
+                        <p class="detail-label">Groupe</p>
+                        <p class="detail-value">{{ object.groupe.nom }}</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="material-icons">calendar_today</span>
+                    <div>
+                        <p class="detail-label">Date</p>
+                        <p class="detail-value">
+                            {{ object.date_debut|date:"l d F Y"|capfirst }}<br>
+                            De {{ object.date_debut|date:"H:i" }} à {{ object.date_fin|date:"H:i" }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="material-icons">place</span>
+                    <div>
+                        <p class="detail-label">Lieu</p>
+                        <p class="detail-value">{{ object.lieu }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="confirmation-actions">
+                <form method="post" class="confirmation-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn danger btn-large">
+                        <span class="material-icons">delete_forever</span>
+                        Supprimer définitivement
+                    </button>
+                    <a href="{% url 'core:groupe_detail' object.groupe.pk %}" class="btn outline btn-large">
+                        <span class="material-icons">cancel</span>
+                        Annuler
+                    </a>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --danger-color: #e63946;
+        --warning-color: #ff9800;
+        --text-color: #2b2d42;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --border-radius: 12px;
+        --box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* En-tête */
+    .confirmation-header {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .confirmation-header h1 {
+        font-size: 1.3rem;
+        margin: 0 auto;
+        color: var(--text-color);
+    }
+
+    .back-button {
+        color: var(--text-color);
+    }
+
+    /* Carte de confirmation */
+    .confirmation-card {
+        background: white;
+        border-radius: var(--border-radius);
+        margin: 20px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: var(--box-shadow);
+    }
+
+    .confirmation-icon {
+        margin-bottom: 16px;
+    }
+
+    .confirmation-icon .material-icons {
+        font-size: 3.5rem;
+        color: var(--warning-color);
+    }
+
+    .confirmation-title {
+        font-size: 1.4rem;
+        margin: 0 0 8px;
+        color: var(--text-color);
+    }
+
+    .confirmation-text {
+        color: var(--text-color);
+        margin-bottom: 24px;
+        opacity: 0.8;
+    }
+
+    /* Détails de la séance */
+    .seance-details {
+        background-color: var(--light-gray);
+        border-radius: var(--border-radius);
+        padding: 16px;
+        margin-bottom: 24px;
+        text-align: left;
+    }
+
+    .detail-item {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .detail-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .detail-item .material-icons {
+        color: var(--text-color);
+        opacity: 0.7;
+    }
+
+    .detail-label {
+        font-size: 0.8rem;
+        color: var(--text-color);
+        opacity: 0.7;
+        margin: 0 0 4px;
+    }
+
+    .detail-value {
+        font-size: 1rem;
+        margin: 0;
+        color: var(--text-color);
+    }
+
+    /* Actions */
+    .confirmation-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .confirmation-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn-large {
+        padding: 14px;
+        font-size: 1rem;
+    }
+
+    .btn.danger {
+        background-color: var(--danger-color);
+        color: white;
+    }
+
+    .btn.outline {
+        background: transparent;
+        border: 1px solid var(--medium-gray);
+        color: var(--text-color);
+    }
+
+    .btn .material-icons {
+        vertical-align: middle;
+        margin-right: 8px;
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .confirmation-card {
+        animation: fadeIn 0.3s ease-out;
+    }
+</style>
+{% endblock %}
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <h1>Confirmer la suppression</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="confirmation-box">
+            <div class="confirmation-message">
+                <span class="material-icons">warning</span>
+                <p>Êtes-vous sûr de vouloir supprimer cette séance ?</p>
+                <p class="seance-info">
+                    <strong>{{ object.groupe.nom }}</strong><br>
+                    {{ object.date_debut|date:"d/m/Y H:i" }} - {{ object.date_fin|date:"H:i" }}<br>
+                    {{ object.lieu }}
+                </p>
+            </div>
+
+            <div class="confirmation-actions">
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn danger">
+                        <span class="material-icons">delete_forever</span>
+                        Confirmer
+                    </button>
+                    <a href="{% url 'core:groupe_detail' object.groupe.pk %}" class="btn">
+                        <span class="material-icons">cancel</span>
+                        Annuler
+                    </a>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %} {% endcomment %}

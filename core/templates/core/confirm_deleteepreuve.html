@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <h1>Confirmation de suppression</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="confirmation-box">
+            <p>Êtes-vous sûr de vouloir supprimer "{{ object }}"?</p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn danger">Confirmer la suppression</button>
+                <a href="{% url 'core:home' %}#profil" class="btn">Annuler</a>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

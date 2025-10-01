@@ -1,0 +1,438 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="notifications-app">
+    <!-- HEADER FIXED -->
+    <header class="notifications-header">
+        <a href="{% url 'core:home' %}" class="back-button">
+            <span class="material-icons">arrow_back_ios</span>
+        </a>
+        <h1 class="app-title">Mes Notifications</h1>
+        <div class="header-actions">
+            <button class="mark-all-read" aria-label="Tout marquer comme lu">
+                <span class="material-icons">done_all</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="notifications-main">
+        {% if notifications %}
+        <div class="notifications-list">
+            {% for notification in notifications %}
+            <div class="notification-card {% if not notification.is_read %}unread{% endif %}" 
+                 data-id="{{ notification.id }}"
+                 data-url="{% if notification.groupe %}{% url 'core:group_chat' notification.groupe.id %}{% endif %}">
+                
+                <!-- NOTIFICATION ICON -->
+                <div class="notification-icon">
+                    {% if notification.notification_type == 'message' %}
+                    <span class="material-icons">forum</span>
+                    {% elif notification.notification_type == 'seance' %}
+                    <span class="material-icons">calendar_today</span>
+                    {% else %}
+                    <span class="material-icons">notifications</span>
+                    {% endif %}
+                </div>
+                
+                <!-- NOTIFICATION CONTENT -->
+                <div class="notification-content">
+                    <p class="notification-message">{{ notification.message }}</p>
+                    <div class="notification-meta">
+                        <small class="notification-time">{{ notification.created_at|timesince }}</small>
+                        {% if not notification.is_read %}
+                        <span class="unread-badge"></span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- CHEVRON RIGHT -->
+                <span class="material-icons notification-arrow">chevron_right</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="material-icons">notifications_off</span>
+            <p>Aucune notification pour le moment</p>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<!-- ==================== -->
+<!-- 💅 STYLE ULTRA MOBILE -->
+<!-- ==================== -->
+<style>
+:root {
+    --primary-color: #4361ee;
+    --primary-light: #e0e7ff;
+    --unread-color: #f0f4ff;
+    --text-dark: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --radius-md: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --transition: all 0.2s ease;
+}
+
+.notifications-app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f8fafc;
+}
+
+/* HEADER STYLE */
+.notifications-header {
+    padding: 16px;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.back-button {
+    color: var(--primary-color);
+    display: flex;
+}
+
+.app-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0;
+    flex: 1;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.mark-all-read {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.mark-all-read:hover {
+    background: var(--primary-light);
+}
+
+/* MAIN CONTENT */
+.notifications-main {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* NOTIFICATIONS LIST */
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+}
+
+.notification-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: white;
+    margin: 0 8px 4px 8px;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.notification-card.unread {
+    background: var(--unread-color);
+}
+
+.notification-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: var(--transition);
+}
+
+.notification-card.unread::after {
+    background: var(--primary-color);
+}
+
+.notification-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-message {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notification-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.notification-time {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.unread-badge {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary-color);
+}
+
+.notification-arrow {
+    color: var(--text-light);
+    flex-shrink: 0;
+}
+
+/* EMPTY STATE */
+.empty-state {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 40px;
+}
+
+.empty-state .material-icons {
+    font-size: 48px;
+    color: var(--text-light);
+    opacity: 0.5;
+}
+
+.empty-state p {
+    color: var(--text-light);
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.notification-card {
+    animation: fadeIn 0.3s ease-out forwards;
+    opacity: 0;
+}
+
+.notification-card:nth-child(1) { animation-delay: 0.05s; }
+.notification-card:nth-child(2) { animation-delay: 0.1s; }
+.notification-card:nth-child(3) { animation-delay: 0.15s; }
+.notification-card:nth-child(4) { animation-delay: 0.2s; }
+.notification-card:nth-child(5) { animation-delay: 0.25s; }
+</style>
+
+<!-- ==================== -->
+<!-- 🚀 INTERACTIVITE ENHANCED -->
+<!-- ==================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Marquer une notification comme lue
+    document.querySelectorAll('.notification-card').forEach(card => {
+        card.addEventListener('click', async function() {
+            const notificationId = this.dataset.id;
+            const url = this.dataset.url;
+            
+            // Animation de clic
+            this.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 200);
+            
+            try {
+                // Envoyer la requête pour marquer comme lu
+                const response = await fetch(`/notifications/${notificationId}/mark-as-read/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    // Mettre à jour l'UI
+                    this.classList.remove('unread');
+                    this.style.background = 'white';
+                    
+                    // Rediriger si nécessaire
+                    if (url) {
+                        setTimeout(() => {
+                            window.location.href = url;
+                        }, 300);
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    });
+    
+    // Marquer toutes comme lues
+    document.querySelector('.mark-all-read').addEventListener('click', async function() {
+        try {
+            const response = await fetch('/notifications/mark-all-read/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                // Mettre à jour toutes les notifications
+                document.querySelectorAll('.notification-card.unread').forEach(card => {
+                    card.classList.remove('unread');
+                    card.style.background = 'white';
+                });
+                
+                // Petite animation de confirmation
+                this.innerHTML = '<span class="material-icons">check</span>';
+                setTimeout(() => {
+                    this.innerHTML = '<span class="material-icons">done_all</span>';
+                }, 1000);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+});
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <a href="{% url 'core:home' %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Mes Notifications</h1>
+    </header>
+
+    <main class="main-content">
+        <div class="notifications-list">
+            {% for notification in notifications %}
+            <div class="notification-card {% if not notification.is_read %}unread{% endif %}" 
+                 data-id="{{ notification.id }}"
+                 data-url="{% if notification.groupe %}{% url 'core:group_chat' notification.groupe.id %}{% endif %}">
+                <div class="notification-icon">
+                    {% if notification.notification_type == 'message' %}
+                    <span class="material-icons">chat</span>
+                    {% elif notification.notification_type == 'seance' %}
+                    <span class="material-icons">event</span>
+                    {% else %}
+                    <span class="material-icons">notifications</span>
+                    {% endif %}
+                </div>
+                <div class="notification-content">
+                    <p>{{ notification.message }}</p>
+                    <small>{{ notification.created_at|timesince }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <p class="empty-message">Aucune notification</p>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Marquer comme lu et rediriger
+    alert('Notification marquée comme lue');
+    document.querySelectorAll('.notification-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const notificationId = this.dataset.id;
+            const url = this.dataset.url;
+            
+            fetch(`/notifications/${notificationId}/mark-as-read/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            }).then(response => {
+                if (url) window.location.href = url;
+            });
+        });
+    });
+});
+</script>
+
+{% endblock %} {% endcomment %}

@@ -1,0 +1,399 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-form-container">
+    <!-- HEADER FIXED -->
+    <header class="form-header">
+        <a href="{% url 'core:groupes_list' %}" class="back-button">
+            <span class="material-icons">arrow_back_ios</span>
+        </a>
+        <h1 class="form-title">{% if object %}Modifier{% else %}Créer{% endif %} un groupe</h1>
+    </header>
+
+    <!-- FORM CONTENT -->
+    <main class="form-main">
+        <form method="post" class="turbo-form">
+            {% csrf_token %}
+            
+            <!-- NOM DU GROUPE -->
+            <div class="form-field {% if form.nom.errors %}error{% endif %}">
+                <label for="{{ form.nom.id_for_label }}" class="form-label">
+                    <span class="material-icons">groups</span>
+                    {{ form.nom.label }}
+                </label>
+                {{ form.nom }}
+                {% if form.nom.errors %}
+                <div class="error-message">
+                    <span class="material-icons">error</span>
+                    {{ form.nom.errors|first }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- MATIERE -->
+            <div class="form-field {% if form.matiere.errors %}error{% endif %}">
+                <label for="{{ form.matiere.id_for_label }}" class="form-label">
+                    <span class="material-icons">school</span>
+                    {{ form.matiere.label }}
+                </label>
+                <div class="select-wrapper">
+                    {{ form.matiere }}
+                    <span class="material-icons dropdown-icon">arrow_drop_down</span>
+                </div>
+                {% if form.matiere.errors %}
+                <div class="error-message">
+                    <span class="material-icons">error</span>
+                    {{ form.matiere.errors|first }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- DESCRIPTION -->
+            <div class="form-field {% if form.description.errors %}error{% endif %}">
+                <label for="{{ form.description.id_for_label }}" class="form-label">
+                    <span class="material-icons">description</span>
+                    {{ form.description.label }}
+                </label>
+                {{ form.description }}
+                <div class="char-counter" id="desc-counter">0/200</div>
+                {% if form.description.errors %}
+                <div class="error-message">
+                    <span class="material-icons">error</span>
+                    {{ form.description.errors|first }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" class="submit-button">
+                <span class="material-icons">save</span>
+                <span class="button-text">Enregistrer</span>
+                <span class="button-loader">
+                    <div class="loader"></div>
+                </span>
+            </button>
+        </form>
+    </main>
+</div>
+
+<!-- ==================== -->
+<!-- 💅 STYLE ULTRA MOBILE -->
+<!-- ==================== -->
+<style>
+:root {
+    --primary-color: #4361ee;
+    --primary-light: #e0e7ff;
+    --error-color: #ef4444;
+    --success-color: #10b981;
+    --text-dark: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --transition: all 0.2s ease;
+}
+
+.mobile-form-container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f8fafc;
+}
+
+/* HEADER STYLE */
+.form-header {
+    padding: 16px;
+    background: white;
+    display: flex;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.back-button {
+    color: var(--primary-color);
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+}
+
+.form-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0 auto;
+}
+
+/* FORM CONTENT */
+.form-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.turbo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* FORM FIELDS */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+}
+
+.form-label .material-icons {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+}
+
+/* INPUT STYLES */
+input[type="text"],
+select,
+textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    background: white;
+    transition: var(--transition);
+}
+
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* SELECT STYLE */
+.select-wrapper {
+    position: relative;
+}
+
+select {
+    appearance: none;
+    padding-right: 40px;
+}
+
+.dropdown-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-light);
+}
+
+/* TEXTAREA STYLE */
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.char-counter {
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 4px;
+}
+
+/* ERROR STATES */
+.form-field.error input,
+.form-field.error select,
+.form-field.error textarea {
+    border-color: var(--error-color);
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--error-color);
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.error-message .material-icons {
+    font-size: 1rem;
+}
+
+/* SUBMIT BUTTON */
+.submit-button {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.submit-button:hover {
+    background: #3a56d5;
+    transform: translateY(-1px);
+}
+
+.submit-button:active {
+    transform: translateY(0);
+}
+
+.button-loader {
+    display: none;
+    position: absolute;
+    right: 16px;
+}
+
+.loader {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* LOADING STATE */
+.submit-button.loading .button-text,
+.submit-button.loading .material-icons {
+    opacity: 0;
+}
+
+.submit-button.loading .button-loader {
+    display: block;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Compteur de caractères pour la description
+    const descTextarea = document.querySelector('textarea');
+    const charCounter = document.getElementById('desc-counter');
+    
+    if (descTextarea && charCounter) {
+        descTextarea.addEventListener('input', () => {
+            const count = descTextarea.value.length;
+            charCounter.textContent = `${count}/200`;
+            
+            if (count > 180) {
+                charCounter.style.color = '#ef4444';
+            } else {
+                charCounter.style.color = '#64748b';
+            }
+        });
+        
+        // Initialiser le compteur
+        charCounter.textContent = `${descTextarea.value.length}/200`;
+    }
+    
+    // Animation de soumission du formulaire
+    const form = document.querySelector('.turbo-form');
+    const submitButton = document.querySelector('.submit-button');
+    
+    if (form && submitButton) {
+        form.addEventListener('submit', () => {
+            submitButton.classList.add('loading');
+        });
+    }
+    
+    // Amélioration du focus sur mobile
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('focus', () => {
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+});
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <a href="{% url 'core:groupes_list' %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>{% if object %}Modifier{% else %}Créer{% endif %} un groupe</h1>
+    </header>
+
+    <main class="main-content">
+        <form method="post" class="form-container">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                {{ form.nom.label_tag }}
+                {{ form.nom }}
+                {{ form.nom.errors }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.matiere.label_tag }}
+                {{ form.matiere }}
+                {{ form.matiere.errors }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.description.label_tag }}
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+            
+            <button type="submit" class="btn primary">
+                <span class="material-icons">save</span>
+                Enregistrer
+            </button>
+        </form>
+    </main>
+</div>
+{% endblock %} {% endcomment %}

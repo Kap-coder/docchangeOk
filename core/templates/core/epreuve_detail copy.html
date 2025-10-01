@@ -1,0 +1,148 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ epreuve.titre }}{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Header avec bouton retour -->
+    <header class="app-header">
+        <a href="{% url 'core:home' %}" class="back-button">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>Détails</h1>
+    </header>
+
+    <main class="main-content">
+        <!-- Carte épreuve -->
+        <div class="epreuve-detail-card">
+            <span class="matiere-tag" style="background-color: {{ epreuve.matiere.couleur }};">
+                {{ epreuve.matiere.nom }}
+            </span>
+            
+            <h2>{{ epreuve.titre }}</h2>
+            
+            <div class="meta-info">
+                <span class="material-icons">person</span>
+                {{ epreuve.auteur.username }}
+                
+                <span class="material-icons">calendar_today</span>
+                {{ epreuve.date_publication|date:"d/m/Y" }}
+                
+                <span class="material-icons">school</span>
+                {{ epreuve.get_type_epreuve_display }}
+
+                <span class="material-icons">visibility</span>
+                {{ epreuve.vues }} vues
+            </div>
+
+            <div class="pdf-preview">
+                {% if epreuve.thumbnail %}
+                <img src="{{ epreuve.thumbnail.url }}" alt="Aperçu PDF" class="pdf-thumbnail">
+                {% endif %}
+                <a href="{{ epreuve.fichier.url }}" class="btn full-pdf-link">
+                    <span class="material-icons">picture_as_pdf</span>
+                    Voir le PDF complet
+                </a>
+            </div>
+            
+            <!-- Affichage conditionnel du corrigé -->
+            {% if epreuve.corrige %}
+            <div class="corrige-section">
+                <h3>Corrigé disponible</h3>
+                <a href="{{ epreuve.corrige.url }}" class="btn download-btn">
+                    <span class="material-icons">download</span>
+                    Télécharger
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- Évaluation -->
+            <div class="rating-section">
+                <div class="rating-value">
+                    <span class="material-icons">star</span>
+                    {{ epreuve.note_moyenne|floatformat:1 }}/20
+                </div>
+                <button class="btn rate-btn" onclick="showRatingForm()">
+                    Noter
+                </button>
+            </div>
+            
+            <!-- Zone de commentaires -->
+            <div class="comments-section">
+                <h3>Commentaires (<span id="comments-count">{{ commentaires.count }}</span>)</h3>
+                
+                <!-- Formulaire -->
+                <form id="comment-form" method="post" action="{% url 'core:add_comment' epreuve.id %}">
+                    {% csrf_token %}
+                    <textarea name="texte" required placeholder="Ajouter un commentaire..."></textarea>
+                    <button type="submit" class="btn">Envoyer</button>
+                </form>
+                
+                <!-- Container pour les commentaires -->
+                <div id="comments-container">
+                    {% include 'core/comments_partial.html' %}
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Formulaire d'évaluation caché -->
+<div id="ratingForm" class="modal">
+    <div class="modal-content">
+        <h3>Évaluer cette épreuve</h3>
+        <form method="post" action="#">
+            {% csrf_token %}
+            <div class="rating-stars">
+                {% for i in "12345" %}
+                <span class="star" data-value="{{ i }}">★</span>
+                {% endfor %}
+            </div>
+            <textarea name="comment" placeholder="Votre avis..."></textarea>
+            <button type="submit" class="btn">Soumettre</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        loadComments();
+        const commentForm = document.getElementById('comment-form');
+        
+        commentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: new FormData(this),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Erreur réseau');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    loadComments(); // Recharge les commentaires
+                    commentForm.reset(); // Réinitialise le formulaire
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    
+        function loadComments() {
+            fetch("{% url 'core:get_comments' epreuve.id %}")
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('comments-container').innerHTML = html;
+                // Met à jour le compteur
+                const count = document.querySelectorAll('.comment').length;
+                document.getElementById('comments-count').textContent = count;
+            });
+        }
+    });
+    </script>
+{% endblock %}

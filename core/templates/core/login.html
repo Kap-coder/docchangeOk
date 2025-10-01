@@ -1,0 +1,364 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Connexion - EPEDU{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Logo et titre -->
+        <div class="auth-header">
+            <div class="auth-logo">
+                <span class="material-icons">school</span>
+                <h1>EPEDU</h1>
+            </div>
+            <h2>Connectez-vous</h2>
+            <p>Accédez à votre espace personnel</p>
+        </div>
+
+        <!-- Messages d'erreur -->
+        {% if error %}
+        <div class="alert error">
+            <span class="material-icons">error</span>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Formulaire -->
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">
+                    <span class="material-icons">person</span>
+                    Nom d'utilisateur
+                </label>
+                <input type="text" id="username" name="username" required placeholder="Entrez votre nom d'utilisateur">
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    <span class="material-icons">lock</span>
+                    Mot de passe
+                </label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+                <button type="button" class="toggle-password" aria-label="Afficher le mot de passe">
+                    <span class="material-icons">visibility</span>
+                </button>
+            </div>
+
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember">
+                    <span>Se souvenir de moi</span>
+                </label>
+                <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+                {% comment %} <a href="{% url 'core:password_reset' %}" class="forgot-password">Mot de passe oublié ?</a> {% endcomment %}
+            </div>
+
+            <button type="submit" class="btn primary auth-submit">
+                <span class="material-icons">login</span>
+                Se connecter
+            </button>
+        </form>
+
+        <!-- Options supplémentaires -->
+        <div class="auth-footer">
+            <p>Pas encore de compte ? <a href="{% url 'core:register' %}" class="auth-link">Créer un compte</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-color: #4361ee;
+        --error-color: #e63946;
+        --text-color: #2b2d42;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #6c757d;
+        --border-radius: 8px;
+        --box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* Structure de base */
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background-color: #f5f7fa;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 40px;
+        width: 100%;
+        max-width: 450px;
+    }
+
+    /* En-tête */
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .auth-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .auth-logo .material-icons {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+    }
+
+    .auth-logo h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: var(--primary-color);
+    }
+
+    .auth-header h2 {
+        margin: 10px 0 5px;
+        font-size: 1.5rem;
+        color: var(--text-color);
+    }
+
+    .auth-header p {
+        margin: 0;
+        color: var(--dark-gray);
+    }
+
+    /* Alertes */
+    .alert {
+        padding: 12px 16px;
+        border-radius: var(--border-radius);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert.error {
+        background-color: #fde8e8;
+        color: var(--error-color);
+    }
+
+    /* Formulaire */
+    .auth-form {
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: border 0.3s;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 38px;
+        background: none;
+        border: none;
+        color: var(--dark-gray);
+        cursor: pointer;
+    }
+
+    /* Options */
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+    }
+
+    .forgot-password {
+        font-size: 0.9rem;
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .forgot-password:hover {
+        text-decoration: underline;
+    }
+
+    /* Bouton de soumission */
+    .auth-submit {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    /* Pied de page */
+    .auth-footer {
+        text-align: center;
+    }
+
+    .auth-footer p {
+        color: var(--dark-gray);
+        margin-bottom: 20px;
+    }
+
+    .auth-link {
+        color: var(--primary-color);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .auth-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Connexion sociale */
+    .social-login {
+        margin-top: 25px;
+    }
+
+    .social-login p {
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+    }
+
+    .social-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .social-btn {
+        padding: 10px 15px;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        text-decoration: none;
+        color: white;
+    }
+
+    .social-btn.google {
+        background-color: #db4437;
+    }
+
+    .social-btn.facebook {
+        background-color: #4267b2;
+    }
+
+    .social-btn img {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+        .auth-card {
+            padding: 25px;
+        }
+        
+        .social-buttons {
+            flex-direction: column;
+        }
+        
+        .social-btn {
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    // Basculer la visibilité du mot de passe
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const passwordInput = this.previousElementSibling;
+            const icon = this.querySelector('.material-icons');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        });
+    });
+
+    // Focus sur le premier champ
+    document.addEventListener('DOMContentLoaded', function() {
+        const usernameInput = document.getElementById('username');
+        if (usernameInput) {
+            usernameInput.focus();
+        }
+    });
+</script>
+{% endblock %}
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<h2>Connexion</h2>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="username">Nom d'utilisateur:</label>
+        <input type="text" name="username" required>
+    </div>
+    <div class="form-group">
+        <label for="password">Mot de passe:</label>
+        <input type="password" name="password" required>
+    </div>
+    <button type="submit">Se connecter</button>
+</form>
+<p>Pas encore de compte ? <a href="{% url 'core:register' %}">Inscrivez-vous</a></p>
+{% endblock %} {% endcomment %}

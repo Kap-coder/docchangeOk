@@ -1,0 +1,440 @@
+
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="groupes-app">
+    <!-- HEADER FIXED -->
+    <header class="groupes-header">
+        <h1 class="app-title">Groupes de Répétition</h1>
+        <div class="header-actions">
+            <a href="{% url 'core:groupe_create' %}" class="create-btn" aria-label="Créer un groupe">
+                <span class="material-icons">add</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="groupes-main">
+        <!-- MES GROUPES SECTION -->
+        <section class="groupes-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="material-icons">groups</span>
+                    Mes Groupes
+                </h2>
+                <span class="badge">{{ mes_groupes.count }}</span>
+            </div>
+
+            {% if mes_groupes %}
+            <div class="cards-container">
+                {% for groupe in mes_groupes %}
+                <div class="groupe-card my-group">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <span class="material-icons">school</span>
+                        </div>
+                        <div class="card-text">
+                            <h3 class="card-title">{{ groupe.nom }}</h3>
+                            <p class="card-subtitle">{{ groupe.matiere.nom }}</p>
+                            {% if groupe.description %}
+                            <p class="card-desc">{{ groupe.description|truncatechars:40 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a href="{% url 'core:groupe_detail' groupe.pk %}" class="card-action">
+                        <span class="material-icons">arrow_forward_ios</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="material-icons">info</span>
+                <p>Vous n'êtes dans aucun groupe</p>
+                <a href="{% url 'core:groupe_create' %}" class="btn primary">
+                    <span class="material-icons">add</span>
+                    Créer mon premier groupe
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- GROUPES DISPONIBLES SECTION -->
+        <section class="groupes-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="material-icons">public</span>
+                    Groupes Disponibles
+                </h2>
+                <span class="badge">{{ autres_groupes.count }}</span>
+            </div>
+
+            {% if autres_groupes %}
+            <div class="cards-container">
+                {% for groupe in autres_groupes %}
+                <div class="groupe-card">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <span class="material-icons">school</span>
+                        </div>
+                        <div class="card-text">
+                            <h3 class="card-title">{{ groupe.nom }}</h3>
+                            <p class="card-subtitle">{{ groupe.matiere.nom }}</p>
+                            <div class="card-meta">
+                                <span class="members-count">
+                                    <span class="material-icons">people</span>
+                                    {{ groupe.membres.count }} membres
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'core:groupe_detail' groupe.pk %}" class="card-action">
+                        <span class="material-icons">login</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="material-icons">search_off</span>
+                <p>Aucun groupe disponible pour le moment</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+</div>
+
+
+<style>
+:root {
+    --primary-color: #4361ee;
+    --primary-light: #e0e7ff;
+    --secondary-color: #3f37c9;
+    --text-dark: #1e293b;
+    --text-light: #64748b;
+    --bg-light: #f8fafc;
+    --border-color: #e2e8f0;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.groupes-app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-light);
+}
+
+/* HEADER STYLE */
+.groupes-header {
+    padding: 16px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.app-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+.create-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.create-btn:hover {
+    background: var(--secondary-color);
+    transform: rotate(90deg);
+}
+
+/* MAIN CONTENT */
+.groupes-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* SECTION STYLES */
+.groupes-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.section-title .material-icons {
+    font-size: 1.2rem;
+    color: var(--primary-color);
+}
+
+.badge {
+    background: var(--primary-light);
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+/* CARD STYLES */
+.cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.groupe-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+    border-left: 4px solid transparent;
+}
+
+.groupe-card.my-group {
+    border-left-color: var(--primary-color);
+}
+
+.groupe-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.card-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-text {
+    flex: 1;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0 0 2px 0;
+}
+
+.card-subtitle {
+    font-size: 0.85rem;
+    color: var(--primary-color);
+    margin: 0 0 4px 0;
+    font-weight: 500;
+}
+
+.card-desc {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin: 4px 0 0 0;
+    line-height: 1.4;
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.members-count {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.members-count .material-icons {
+    font-size: 0.9rem;
+}
+
+.card-action {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    background: var(--primary-light);
+    transition: var(--transition);
+}
+
+.card-action:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* EMPTY STATE */
+.empty-state {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.empty-state .material-icons {
+    font-size: 2rem;
+    color: var(--text-light);
+}
+
+.empty-state p {
+    color: var(--text-light);
+    margin: 0;
+}
+
+.empty-state .btn {
+    margin-top: 12px;
+}
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Animation au chargement des cartes
+    const cards = document.querySelectorAll('.groupe-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(10px)';
+        card.style.animation = `fadeInUp 0.3s ease-out ${index * 0.05}s forwards`;
+    });
+
+    // Ajout de l'animation dans le style
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends 'core/base.html' %}
+
+{% block content %}
+<div class="mobile-container">
+    <header class="app-header">
+        <h1>Groupes de Répétition</h1>
+    </header>
+
+    <main class="main-content">
+        <!-- Mes Groupes -->
+        <section>
+            <h2>Mes Groupes</h2>
+            {% for groupe in mes_groupes %}
+            <div class="card">
+                <h3>{{ groupe.nom }}</h3>
+                <p>{{ groupe.matiere.nom }}</p>
+                <a href="{% url 'core:groupe_detail' groupe.pk %}" class="btn">Ouvrir</a>
+            </div>
+            {% empty %}
+            <p>Vous n'êtes dans aucun groupe.</p>
+            {% endfor %}
+            
+            <a href="{% url 'core:groupe_create' %}" class="btn primary">
+                <span class="material-icons">add</span> Créer un groupe
+            </a>
+        </section>
+
+        <!-- Autres Groupes -->
+        <section>
+            <h2>Groupes Disponibles</h2>
+            {% for groupe in autres_groupes %}
+            <div class="card">
+                <h3>{{ groupe.nom }}</h3>
+                <p>{{ groupe.matiere.nom }}</p>
+                <form method="post" action="{% url 'core:groupe_detail' groupe.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">detail</button>
+                </form>
+            </div>
+            {% empty %}
+            <p>Aucun groupe disponible.</p>
+            {% endfor %}
+        </section>
+    </main>
+</div>
+{% endblock %} {% endcomment %}

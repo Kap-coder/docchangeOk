@@ -1,0 +1,983 @@
+/* Base */
+.mobile-container {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #333;
+}
+
+/* Header */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background-color: #4CAF50;
+    color: white;
+}
+
+.role-badge {
+    padding: 5px 10px;
+    background: #2196F3;
+    color: white;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    margin: 10px 15px;
+    display: inline-block;
+}
+
+/* Navigation */
+.bottom-navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    background: rgb(129, 184, 255);
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+    padding: 10px 0;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #757575;
+    font-size: 0.7rem;
+}
+
+.nav-item.active {
+    color: #4CAF50;
+}
+
+/* Contenu */
+.main-content {
+    padding: 15px;
+    margin-bottom: 70px; /* Espace pour la bottom-nav */
+}
+
+.epreuve-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.matiere-tag {
+    color: white;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    margin-bottom: 8px;
+    display: inline-block;
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+    .mobile-container {
+        max-width: 500px; /* Garde un aspect mobile même sur desktop */
+    }
+}
+
+
+/* Détail épreuve */
+.epreuve-detail-card {
+    padding: 15px;
+    margin: 15px;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.meta-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 15px 0;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.meta-info span {
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.download-btn, .rate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.rating-value {
+    font-size: 1.2rem;
+    color: #FF9800;
+    margin: 15px 0;
+}
+
+
+.btn {
+    display: inline-block;
+    padding: 8px 15px;
+    background-color: #4CAF50;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #45a049;
+}
+/* Modal d'évaluation */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+}
+
+.rating-stars {
+    font-size: 2rem;
+    color: #ddd;
+    margin: 15px 0;
+}
+
+.rating-stars .star {
+    cursor: pointer;
+}
+
+.rating-stars .star.active,
+.rating-stars .star:hover {
+    color: #FF9800;
+}
+
+/* Bouton retour */
+.back-button {
+    color: white;
+    text-decoration: none;
+}
+
+.pdf-preview {
+    margin: 20px 0;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.pdf-thumbnail {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.full-pdf-link {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    background: #f44336;
+}
+
+.comment-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.comment {
+    padding: 10px;
+    margin: 10px 0;
+    background: #f9f9f9;
+    border-radius: 5px;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+
+
+
+/* Groupes */
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn.primary {
+    background: #2196F3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Formulaire séance */
+.datetime-input {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+/* Formulaire */
+.form-container {
+    padding: 15px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+/* Groupe détail */
+.groupe-info {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.members-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    color: #666;
+}
+
+.action-buttons {
+    margin: 15px 0;
+}
+
+.btn.danger {
+    background-color: #f44336;
+}
+
+/* Séances */
+.seance-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.seance-date,
+.seance-lieu {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+/* Section Groupes */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.see-all {
+    font-size: 0.8rem;
+    color: #2196F3;
+    text-decoration: none;
+}
+
+.groupe-meta {
+    display: flex;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: #666;
+    margin: 8px 0;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 20px;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+
+
+/* Séances */
+.seance-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.seance-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.seance-info {
+    display: flex;
+    gap: 15px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.seance-info div {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.epreuve-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+/* Messages d'alerte */
+.alert {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+
+.error {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+/* Actions séance */
+.seance-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.icon-btn {
+    color: #555;
+    text-decoration: none;
+}
+
+.icon-btn.danger {
+    color: #f44336;
+}
+
+/* Commentaires */
+.comment-section {
+    margin-top: 15px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+
+.comment {
+    margin-bottom: 10px;
+    padding: 8px;
+    background: #f5f5f5;
+    border-radius: 5px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Chat */
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    padding: 10px;
+}
+
+#chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.message {
+    max-width: 70%;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 10px;
+    position: relative;
+}
+
+.message.sent {
+    background: #dcf8c6;
+    margin-left: auto;
+}
+
+.message.received {
+    background: #ffffff;
+    margin-right: auto;
+    border: 1px solid #eee;
+}
+
+.sender {
+    font-weight: bold;
+    font-size: 0.8rem;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.time {
+    font-size: 0.7rem;
+    color: #666;
+    display: block;
+    text-align: right;
+    margin-top: 5px;
+}
+
+.chat-input {
+    display: flex;
+    padding: 10px;
+    background: white;
+    border-top: 1px solid #eee;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    margin-right: 10px;
+}
+
+.chat-input button {
+    padding: 10px 15px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 20px;
+}
+
+
+.notifications-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.notification-bell {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    position: relative;
+    cursor: pointer;
+}
+
+.badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #f44336;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+}
+
+.notifications-list {
+    position: absolute;
+    right: 0;
+    width: 300px;
+    max-height: 400px;
+    overflow-y: auto;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-radius: 5px;
+    padding: 10px;
+    display: none;
+}
+
+.notification {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.notification.unread {
+    background: #e3f2fd;
+}
+
+.notification small {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+
+/* Profil */
+.profile-content {
+    padding: 20px;
+}
+
+.avatar-section {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.avatar, .avatar-default {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin: 0 auto;
+    object-fit: cover;
+}
+
+.avatar-default {
+    background: #4CAF50;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 30px;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 15px;
+    background: #f5f5f5;
+    border-radius: 10px;
+    width: 45%;
+}
+
+.stat-card .material-icons {
+    font-size: 2rem;
+    color: #4CAF50;
+}
+
+/* Gestion des présences */
+.presence-container {
+    padding: 15px;
+}
+
+.seance-info {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.presence-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.presence-table th, .presence-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.presence-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.presence-table input[type="checkbox"] {
+    transform: scale(1.5);
+}
+
+/* Bouton de présence */
+.presence-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #2196F3;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+}
+
+.seance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+/* Style pour les séances passées */
+.seance-card.past {
+    opacity: 0.8;
+    background-color: #f5f5f5;
+    border-left: 4px solid #ccc;
+}
+
+.seance-card.past .badge {
+    background-color: #6c757d;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+}
+
+.presence-list {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px dashed #ddd;
+}
+
+.presence-list h4 {
+    margin-bottom: 5px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.presence-list ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.85em;
+    color: #666;
+}
+
+/* Styles pour la page d'accueil */
+.home-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 15px 0;
+}
+
+.home-card {
+    display: block;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s;
+}
+
+.home-card:hover {
+    transform: translateY(-3px);
+}
+
+.card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.card-icon .material-icons {
+    font-size: 24px;
+    color: #555;
+}
+
+.home-card h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.2em;
+}
+
+.home-card p {
+    margin: 0 0 10px 0;
+    color: #666;
+    font-size: 0.9em;
+}
+
+.card-badge {
+    display: inline-block;
+    background: #f0f0f0;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    color: #555;
+}
+
+/* Couleurs spécifiques pour chaque carte */
+.home-card:nth-child(1) .card-icon {
+    background: #e3f2fd;
+}
+.home-card:nth-child(1) .card-icon .material-icons {
+    color: #1976d2;
+}
+
+.home-card:nth-child(2) .card-icon {
+    background: #e8f5e9;
+}
+.home-card:nth-child(2) .card-icon .material-icons {
+    color: #388e3c;
+}
+
+.home-card:nth-child(3) .card-icon {
+    background: #f3e5f5;
+}
+.home-card:nth-child(3) .card-icon .material-icons {
+    color: #8e24aa;
+}
+
+.profile-container {
+    padding: 15px;
+}
+
+.profile-tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin: 20px 0;
+}
+
+.profile-tabs .tab-btn {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.profile-tabs .tab-btn.active {
+    border-bottom-color: #4285f4;
+    color: #4285f4;
+}
+
+.profile-tab-content {
+    display: none;
+    padding: 10px 0;
+}
+
+.profile-tab-content:first-child {
+    display: block;
+}
+
+/* Styles pour les listes d'items */
+.items-list {
+    margin-top: 15px;
+}
+
+.item-card {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.item-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.item-header h4 {
+    margin: 0 0 0 10px;
+    flex: 1;
+}
+
+.item-meta {
+    display: flex;
+    gap: 15px;
+    color: #666;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+}
+
+.item-meta .material-icons {
+    font-size: 16px;
+    vertical-align: middle;
+}
+
+.item-actions {
+    display: flex;
+    gap: 5px;
+    justify-content: flex-end;
+}
+
+.btn.small {
+    padding: 5px 8px;
+    min-width: auto;
+}
+
+.empty-message {
+    text-align: center;
+    color: #666;
+    margin: 20px 0;
+}
+
+.delete-form {
+    display: inline;
+}
+
+.btn.primary {
+    background-color: #4285f4;
+    color: white;
+}
+
+.empty-message {
+    text-align: center;
+    margin: 20px 0;
+    color: #666;
+}
+
+
+
+/* Bouton flottant */
+.floating-btn {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #4285f4;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    z-index: 1000;
+    transition: all 0.3s;
+}
+
+.floating-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Filtres */
+.filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-select {
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    background-color: white;
+}
+
+.chat-section {
+    margin-top: 30px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+
+.chat-container {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.chat-messages {
+    height: 300px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.message {
+    margin-bottom: 15px;
+}
+
+.message-author {
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.message-time {
+    color: #666;
+    font-size: 0.8em;
+}
+
+.message-content {
+    margin-top: 5px;
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-radius: 18px;
+    display: inline-block;
+}
+
+.chat-input {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #eee;
+}
+
+#chat-message-input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    margin-right: 10px;
+}
+
+.chat-btn {
+    background-color: #4CAF50;
+    color: white;
+    margin-right: 10px;
+}
+
+.chat-btn:hover {
+    background-color: #45a049;
+}
